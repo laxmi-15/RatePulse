@@ -1,0 +1,403 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "version": "1.0.0",
+    "title": "Store Rating Platform API",
+    "description": "API Documentation for the Store Rating Platform."
+  },
+  "host": "localhost:5000",
+  "basePath": "/api",
+  "schemes": [
+    "http"
+  ],
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "JWT Authorization header using the Bearer scheme. Example: \"Bearer {token}\""
+    }
+  },
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "summary": "Register a new user",
+        "description": "Public registration for Normal Users.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RegisterRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful registration",
+            "schema": {
+              "$ref": "#/definitions/UserResponse"
+            }
+          },
+          "400": {
+            "description": "Validation failed"
+          },
+          "409": {
+            "description": "Email already registered"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Log in",
+        "description": "Single login system for all roles.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LoginRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful login",
+            "schema": {
+              "$ref": "#/definitions/LoginResponse"
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Get profile details",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile detail response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/auth/change-password": {
+      "put": {
+        "summary": "Change Password",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ChangePasswordRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Password updated successfully"
+          },
+          "400": {
+            "description": "Validation failed or incorrect current password"
+          }
+        }
+      }
+    },
+    "/admin/dashboard": {
+      "get": {
+        "summary": "Get admin dashboard analytics",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard statistics counters"
+          }
+        }
+      }
+    },
+    "/admin/stores": {
+      "get": {
+        "summary": "List all stores (Admin)",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          { "name": "search", "in": "query", "type": "string", "required": false },
+          { "name": "page", "in": "query", "type": "integer", "required": false },
+          { "name": "limit", "in": "query", "type": "integer", "required": false },
+          { "name": "sortBy", "in": "query", "type": "string", "required": false },
+          { "name": "sortOrder", "in": "query", "type": "string", "required": false }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of stores with overall ratings"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a new store",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AddStoreRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Store created successfully"
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "summary": "List all users (Admin)",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          { "name": "search", "in": "query", "type": "string", "required": false },
+          { "name": "page", "in": "query", "type": "integer", "required": false },
+          { "name": "limit", "in": "query", "type": "integer", "required": false },
+          { "name": "sortBy", "in": "query", "type": "string", "required": false },
+          { "name": "sortOrder", "in": "query", "type": "string", "required": false }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of user accounts"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a new user / administrator",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AddUserRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "User created successfully"
+          }
+        }
+      }
+    },
+    "/admin/users/{id}": {
+      "get": {
+        "summary": "View specific user details",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detailed log of user ratings/owned stores"
+          }
+        }
+      }
+    },
+    "/stores": {
+      "get": {
+        "summary": "List stores with ratings (User Dashboard)",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          { "name": "search", "in": "query", "type": "string", "required": false },
+          { "name": "page", "in": "query", "type": "integer", "required": false },
+          { "name": "limit", "in": "query", "type": "integer", "required": false }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of stores with overall average rating and current user's rating"
+          }
+        }
+      }
+    },
+    "/ratings/stores/{storeId}": {
+      "post": {
+        "summary": "Submit or modify store rating",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "parameters": [
+          { "name": "storeId", "in": "path", "required": true, "type": "integer" },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SubmitRatingRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rating saved successfully"
+          }
+        }
+      }
+    },
+    "/owner/stats": {
+      "get": {
+        "summary": "Get store owner store metrics",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Store stats with overall rating aggregate"
+          }
+        }
+      }
+    },
+    "/owner/ratings": {
+      "get": {
+        "summary": "Get list of users who reviewed the store",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of store ratings showing user details"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "RegisterRequest": {
+      "type": "object",
+      "required": ["name", "email", "password", "address"],
+      "properties": {
+        "name": { "type": "string", "minLength": 20, "maxLength": 60 },
+        "email": { "type": "string" },
+        "password": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "address": { "type": "string", "maxLength": 400 }
+      }
+    },
+    "LoginRequest": {
+      "type": "object",
+      "required": ["email", "password"],
+      "properties": {
+        "email": { "type": "string" },
+        "password": { "type": "string" }
+      }
+    },
+    "ChangePasswordRequest": {
+      "type": "object",
+      "required": ["oldPassword", "newPassword"],
+      "properties": {
+        "oldPassword": { "type": "string" },
+        "newPassword": { "type": "string", "minLength": 8, "maxLength": 16 }
+      }
+    },
+    "AddStoreRequest": {
+      "type": "object",
+      "required": ["name", "email", "address"],
+      "properties": {
+        "name": { "type": "string", "minLength": 20, "maxLength": 60 },
+        "email": { "type": "string" },
+        "address": { "type": "string", "maxLength": 400 },
+        "ownerId": { "type": "integer" }
+      }
+    },
+    "AddUserRequest": {
+      "type": "object",
+      "required": ["name", "email", "password", "address", "role"],
+      "properties": {
+        "name": { "type": "string", "minLength": 20, "maxLength": 60 },
+        "email": { "type": "string" },
+        "password": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "address": { "type": "string", "maxLength": 400 },
+        "role": { "type": "string", "enum": ["ADMIN", "USER", "STORE_OWNER"] }
+      }
+    },
+    "SubmitRatingRequest": {
+      "type": "object",
+      "required": ["rating"],
+      "properties": {
+        "rating": { "type": "integer", "minimum": 1, "maximum": 5 }
+      }
+    },
+    "UserResponse": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "role": { "type": "string" }
+      }
+    },
+    "LoginResponse": {
+      "type": "object",
+      "properties": {
+        "token": { "type": "string" },
+        "user": { "$ref": "#/definitions/UserResponse" }
+      }
+    }
+  }
+}
